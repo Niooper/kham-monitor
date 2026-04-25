@@ -1,0 +1,29 @@
+name: 票況監控
+
+on:
+  schedule:
+    - cron: '*/5 * * * *'   # 每 5 分鐘執行一次（UTC 時間）
+  workflow_dispatch:          # 也可以手動從網頁點按鈕觸發
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3        # 最多跑 3 分鐘，避免卡住
+
+    steps:
+      - name: 取得程式碼
+        uses: actions/checkout@v4
+
+      - name: 設定 Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: 安裝套件
+        run: pip install requests beautifulsoup4
+
+      - name: 執行票況檢查
+        env:
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+        run: python check_tickets.py
